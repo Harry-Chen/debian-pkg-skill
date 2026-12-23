@@ -47,7 +47,7 @@ The repository includes `debian/` packaging and a GitHub Actions workflow
 artifact. Build it locally with:
 
 ```bash
-sudo apt install debhelper dpkg-dev fakeroot lintian
+sudo apt install build-essential debhelper dpkg-dev fakeroot lintian
 dpkg-buildpackage -b -us -uc
 ```
 
