@@ -1,0 +1,12 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: debian-pkg-skill
+Source: https://github.com/Harry-Chen/debian-pkg-skill
+Comment: The upstream repository does not currently include a license file.
+
+Files: *
+Copyright: 2026 Shengqi Chen <harry-chen@outlook.com>
+ 2026 Aron Xu <happyaron.xu@gmail.com>
+ 2026 Jeffrey Ratcliffe <jffry@posteo.net>
+License: unlicensed
+ No explicit license is declared in the upstream repository. All rights are
+ reserved by the respective authors unless a license is added later.

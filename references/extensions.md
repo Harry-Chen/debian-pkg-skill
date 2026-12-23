@@ -22,7 +22,6 @@ Add to this file when a task reveals a recurring area that deserves its own refe
 Split these out when enough concrete tasks accumulate:
 
 - `references/python.md`: pybuild, dh-sequence-python3, autopkgtest-pkg-pybuild, pytest, PEP 517.
-- `references/rust.md`: debcargo, crate updates, vendoring, feature flags.
 - `references/go.md`: dh-golang, Built-Using, vendoring, module paths.
 - `references/c-library.md`: symbols files, shlibs, Multi-Arch, transitions.
 - `references/debhelper.md`: dh sequences, compat levels, override targets, dh-sequence addons, debputy.

@@ -63,7 +63,11 @@ lintian ../*.changes
 lintian -i -I --pedantic ../*.changes
 ```
 
-Treat lintian output as signal, not law. Fix policy-relevant issues. For intentional overrides, add narrow `debian/*.lintian-overrides` entries with comments when helpful.
+Treat lintian output as signal, not law. Fix policy-relevant issues. For
+intentional overrides, add narrow package- or source-specific
+`debian/*.lintian-overrides` entries with comments when helpful; never add a
+blanket override just to make the command pass. For dh-virtualenv-specific
+candidates, see `dh-virtualenv.md`.
 
 ## autopkgtest
 

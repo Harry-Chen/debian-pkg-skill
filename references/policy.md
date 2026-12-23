@@ -18,6 +18,22 @@ When packaging behavior is uncertain:
 3. Check Developer's Reference for maintainer process.
 4. If still ambiguous, surface the ambiguity and propose the least surprising Debian-compatible change.
 
+## Required Files
+
+Every `debian/` directory must have:
+
+- `control` — Source, Package, Maintainer, Build-Depends, Architecture,
+  Depends, Description
+- `rules` — executable (`chmod +x`), using the appropriate `dh` sequence
+- `changelog` — valid format: package name, version, distribution,
+  maintainer, RFC 2822 date
+- `copyright` — machine-readable DEP-5 format with a `Format:` URL
+- `source/format` — `3.0 (native)` or `3.0 (quilt)`
+
+For `3.0 (quilt)`, the orig tarball must exist beside the source directory at
+`../<package>_<version>.orig.tar.*` with the suffix matching the repository's
+watch/import convention.
+
 ## Files To Inspect
 
 - `debian/changelog`: source name, version, target distribution, urgency, maintainer trailer, bug closures.

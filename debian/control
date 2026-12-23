@@ -1,0 +1,21 @@
+Source: debian-pkg-skill
+Section: devel
+Maintainer: Jeffrey Ratcliffe <jffry@posteo.net>
+Build-Depends: debhelper-compat (= 13)
+Rules-Requires-Root: no
+Standards-Version: 4.7.4
+Homepage: https://github.com/carygravel/debian-pkg-skill
+Vcs-Browser: https://github.com/carygravel/debian-pkg-skill
+Vcs-Git: https://github.com/carygravel/debian-pkg-skill.git
+
+Package: debian-pkg-skill
+Architecture: all
+Multi-Arch: foreign
+Depends: ${misc:Depends}
+Description: agent skill for Debian package maintenance
+ A harness-neutral agent skill covering Debian source package
+ maintenance: policy checks, packaging tools, build environments,
+ QA, maintainer scripts, systemd units, and Rust crate packaging.
+ .
+ The skill is installed system-wide and exposed to supported agent
+ harnesses through symlinks under /etc.

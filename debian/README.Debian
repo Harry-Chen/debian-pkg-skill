@@ -1,0 +1,20 @@
+debian-pkg-skill for Debian
+============================
+
+The skill files are installed in:
+
+  /usr/share/debian-skills/skills/debian-pkg-skill
+
+The package exposes them system-wide through symlinks at:
+
+  /etc/claude-code/.claude/skills/debian-pkg-skill
+  /etc/codex/skills/debian-pkg-skill
+  /etc/opencode/skills/debian-pkg-skill
+
+Each harness reads the skill directly from the symlink target. Package
+upgrades update the shared target without changing the symlink paths.
+
+User-specific maintainer defaults are not part of the package. Copy the
+template to ${XDG_CONFIG_HOME:-$HOME/.config}/debian-pkg-skill/LOCAL.md
+(mode 0600) and edit it. SKILL.md reads that file first, then falls back to
+LOCAL.md in the skill directory for source checkouts.
