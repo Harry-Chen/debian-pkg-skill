@@ -33,6 +33,9 @@ and habits.
   - `services.md` — tracker.d.o, BTS, Salsa, Debusine, buildd, mentors.
   - `workflows.md` — bug fixes, new upstream releases, NMUs, backports,
     transitions, FTBFS, pre-upload checklist.
+  - `advisory-review.md` — optional wrapper-based LLM advisory review:
+    safety boundary, review image recipe, OMP configuration, preflight checks,
+    non-interactive invocation, and report handling.
   - `released-suite-updates.md` — routing and procedure for security uploads
     and stable updates to released suites.
   - `extensions.md` — pointers and candidate future reference files.
@@ -160,7 +163,11 @@ environment. `SKILL.md` and the `references/` reference it but never depend on
 it: with no `LOCAL.md` present, the skill inspects the repository configuration
 and asks instead of guessing.
 
+`LOCAL.md.example` includes an anonymised copy of one maintainer's important
+local choices, including the builder configuration, editor quirk, workspace
+paths, upload policy, review container image, and OMP provider settings.
+
 Everything that is not environment-specific — Debian policy, tool behaviour,
-upload safety rules, workflow structure — belongs in the topical reference file
-rather than in `LOCAL.md`, so every fork benefits from it. Keep the reference
-map small and the rules concrete.
+upload safety rules, workflow structure, and wrapper/review mechanics — belongs
+in the topical reference file rather than in `LOCAL.md`, so every fork benefits
+from it. Keep the reference map small and the rules concrete.

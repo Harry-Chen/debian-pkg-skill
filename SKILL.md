@@ -58,7 +58,7 @@ Do not recursively read the upstream source tree during initial context gatherin
 
 Read only the reference needed for the current task:
 
-- `${XDG_CONFIG_HOME:-$HOME/.config}/debian-pkg-skill/LOCAL.md` (optional, user config): the local maintainer's environment — builder command, default architecture/suite, result and log locations, commit timing, upload targets. When using a source checkout, `LOCAL.md` beside this `SKILL.md` is also accepted; user config takes precedence. Create one from `LOCAL.md.example`. Load it whenever the task needs a concrete build, test, or upload command.
+- `${XDG_CONFIG_HOME:-$HOME/.config}/debian-pkg-skill/LOCAL.md` (optional, user config): the local maintainer's environment — builder command, default architecture/suite, result and log locations, commit timing, upload targets, and any local advisory-review wrapper. When using a source checkout, `LOCAL.md` beside this `SKILL.md` is also accepted; user config takes precedence. Create one from `LOCAL.md.example`. Load it whenever the task needs a concrete build, test, or upload command.
 - `references/policy.md`: normative Debian policy, archive rules, required files, changelog/control/copyright basics.
 - `references/tools.md`: gbp, pbuilder, sbuild, devscripts, uscan, quilt, pristine-tar, release helpers.
 - `references/build-environments.md`: concrete sbuild podman/unshare/schroot setup and chroot/dependency gotchas.
@@ -69,6 +69,7 @@ Read only the reference needed for the current task:
 - `references/qa.md`: lintian, autopkgtest, piuparts, reproducibility, build logs, dependency/installability checks.
 - `references/services.md`: tracker.debian.org, bugs.debian.org, salsa.debian.org, debusine, buildd, mentors.
 - `references/workflows.md`: day-to-day packaging workflows — bug fixes, new upstream releases, packaging revisions, NMUs, backports, transitions, FTBFS, autopkgtest regressions, and the pre-upload checklist.
+- `references/advisory-review.md`: optional wrapper-based LLM advisory review before upload — safety boundary, review image, OMP configuration, preflight checks, non-interactive invocation, and report handling.
 - `references/released-suite-updates.md`: landing fixes in a released suite — choosing between a security upload and a stable update, and the full procedure for each.
 - `references/extensions.md`: additional Debian resources to consult or add to this skill over time.
 

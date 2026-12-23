@@ -1,6 +1,8 @@
 # Local Maintainer Defaults
 
-Template for `LOCAL.md`. Copy it, fill it in, and keep it untracked.
+Template for `LOCAL.md`, with an anonymised copy of one maintainer's important
+local choices as examples. Copy it, replace the example values and paths with
+your own, delete sections that do not apply, and keep it untracked.
 
 In a source checkout:
 
@@ -25,16 +27,19 @@ paths.
 `LOCAL.md` records *one maintainer's environment* — the concrete commands and
 paths an agent cannot guess from the package repository alone. `SKILL.md` and
 the `references/` stay neutral so they can be shared; everything personal
-belongs here. `.gitignore` keeps `LOCAL.md` out of git so forks do not carry
-each other's build environment.
+belongs here, apart from literal credentials, which should stay in the tool's
+own untracked configuration. `.gitignore` keeps `LOCAL.md` out of git so forks
+do not carry each other's build environment.
 
-Delete the sections that do not apply. Keep entries short and concrete: exact
-commands, exact paths. Prefer stating what an agent would otherwise get wrong.
+Prefer stating what an agent would otherwise get wrong: exact commands, exact
+paths, image names, provider/model choices, and local workarounds.
 
 ## Builder
 
 Name the builder and give the exact invocation, because the skill deliberately
-does not assume one. Common shapes:
+does not assume one. Generic setup recipes live in
+`references/build-environments.md`; record only the selected setup and local
+overrides here. Common shapes:
 
 ```bash
 # gbp driving pbuilder
@@ -49,6 +54,13 @@ pbuilder build ../<source>_<version>.dsc
 # a personal wrapper script
 <wrapper> <suite> <arch> build ../<source>_<version>.dsc
 ```
+
+Anonymised example:
+
+- Preferred build command: `sbuild --no-clean-source`.
+- `$HOME/.config/sbuild/config.pl` selects `$distribution = 'sid'` and
+  `$chroot_mode = 'unshare'`, with tarballs under `$HOME/.cache/sbuild/`.
+  The podman autopkgtest backend uses image `localhost/debian-sid`.
 
 Record the things that change follow-up commands:
 
@@ -65,6 +77,8 @@ Record the things that change follow-up commands:
 - Architecture: `<arch>` (e.g. `amd64`).
 - Suite: `<suite>` (e.g. `sid` — equivalent to `unstable`; preserve the
   spelling actually used in commands when documenting or rerunning).
+
+Anonymised example: architecture `amd64`, suite `sid`.
 
 ## Chroot and mirror configuration
 
@@ -85,35 +99,115 @@ delayed until it succeeds. The mechanics — and the `--git-ignore-new` build a
 delayed commit implies — are in `references/workflows.md` (*Commit Before
 Changelog Generation*); this file only records which rule applies here.
 
+## Editor and headless commands
+
+Anonymised example: this shell's `~/.zshrc` exports
+`EDITOR="zed --wait"`, which hangs or fails without a graphical session. Avoid
+`quilt edit` and `quilt header -e` when running headlessly; use the headless
+workflow in `references/tools.md` and override `EDITOR` per command when needed
+(`EDITOR=true` or `EDITOR=false`).
+
+Record your own local quirk here if your shell sets an interactive editor or
+other variable that hangs in non-interactive command runs.
+
+## Workspace paths
+
+- `debcargo-conf` checkout: `$HOME/dev/sandbox/debcargo-conf`
+- Review scratch root: `REVIEW_ROOT="${TMPDIR:-/tmp}/review"` (one directory
+  per review, such as `$REVIEW_ROOT/review-<name>`)
+
+Use the paths this machine actually has; avoid hard-coding `/home/<user>` when
+`$HOME` is clearer and works for agents running as the same user.
+
 ## Upload targets
 
-- QA / intermediate uploads: e.g. `dput debusine.debian.net <changes>`.
-- Archive uploads: name the profile, and whether an agent may ever run it
-  without an explicit instruction (usually not).
+- QA / intermediate uploads: use debusine when configured, with an explicit
+  profile and exact `.changes` file.
+- Archive uploads: only on an explicit request for that exact upload; name the
+  profile here if relevant.
 
-Generic `dput` safety rules live in `references/tools.md` (Upload Helpers) and
-the archive-vs-debusine distinction in `references/services.md`; this file only
-records *which* targets are used here.
+Generic `dput` safety rules live in `references/tools.md` (*Upload Helpers*),
+and the archive-vs-debusine distinction is in `references/services.md`; this
+file only records *which* targets are used here.
 
 ## Optional pre-upload advisory review
 
-If you have a local review tool or model wrapper, record the exact command
-here. Keep it separate from the repository and do not paste credentials into
-this file; refer to the tool's existing configuration instead.
+Generic wrapper contract, safety rules, image recipe, and report checks live in
+`references/advisory-review.md`. Record only the local wrapper, image,
+configuration, and runtime choices here.
 
-State:
+Anonymised example:
 
-- the wrapper command and any required container or sandbox invocation
-- where the report is written and how to tell a clean run from a failed one
-- whether it modifies files (it should not)
-- rules for handling its findings, and any non-model tools worth running first
+- `DFSG_REVIEW_HOME="$HOME/dev/sandbox/dfsg-omp-review"`
+- Wrapper: `$DFSG_REVIEW_HOME/bin/dfsg-review` (built with
+  `make trixie-build`).
+- `DFSG_REVIEW_IMAGE="localhost/dfsg-review-env:latest"`.
+- The image was built from `debian:sid-slim`: it installs the Debian unstable
+  review toolchain (`bubblewrap`, Policy, debhelper, build helpers,
+  `dfsg-author-check`, `autopkgtest`, devscripts, and archive tools), keeps the
+  `apt` package lists, and adds `/usr/local/bin/bwrap` as a shim around
+  `/usr/bin/bwrap --unshare-user`. The reproducible `Containerfile` and build
+  command are in `references/advisory-review.md`. `omp` and the wrapper binary
+  are not baked into this image; they are taken from a bind-mounted `$HOME`
+  (`$HOME/.local/bin/omp` and `$DFSG_REVIEW_HOME/bin/dfsg-review`).
+- `OMP_AGENT_DIR="$HOME/.omp/agent"` with `config.yml` and `models.yml` (mode
+  `0600`). The provider key must be literal in `models.yml`, not kept only in
+  the environment. Never paste a literal key into `LOCAL.md` or tracked files.
+- Local provider/model choices, with anonymised credentials:
 
-Treat such a review as advisory output, not an authoritative Debian team
-verdict. Never run an agent tool directly inside an unpacked, untrusted
-package tree if it can execute files or extensions found there; use an
-isolated wrapper.
+  ```yaml
+  # $HOME/.omp/agent/models.yml
+  providers:
+    review:
+      baseUrl: https://<provider-base-url>/v1
+      apiKey: <literal-review-api-key>
+      api: openai-completions
+      models:
+        - id: <provider>/<model-id>
+          name: <Model Name>
+          contextWindow: 256000
+          maxTokens: 32768
+  ```
+
+  Set an explicit `maxTokens` at or below the provider/model limit. For
+  example, a model limited to 32768 completion tokens fails without it with
+  HTTP 400 `payload validation: max_completion_tokens is limited to 32768
+  ...`. Set the default model and model roles in `config.yml` if desired.
+- This rootless Podman setup needs `--privileged` and
+  `--security-opt label=disable` for nested bubblewrap; without them a review
+  fails with `bwrap: Can't mount proc on /proc: Operation not permitted`. Only
+  add such flags when required and record the minimal local set, since they
+  weaken container isolation.
+- Review invocation for a copied and unpacked source package in
+  `$REVIEW_DIR`:
+
+  ```bash
+  DFSG_REVIEW_HOME="$HOME/dev/sandbox/dfsg-omp-review"
+  DFSG_REVIEW_IMAGE="localhost/dfsg-review-env:latest"
+  REVIEW_ROOT="${TMPDIR:-/tmp}/review"
+  REVIEW_DIR="$REVIEW_ROOT/review-<name>"
+
+  podman run --rm --privileged --security-opt label=disable \
+    -v "$HOME:$HOME" -v "$REVIEW_ROOT:$REVIEW_ROOT" \
+    -e HOME="$HOME" \
+    -e PATH="$HOME/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
+    "$DFSG_REVIEW_IMAGE" \
+    "$DFSG_REVIEW_HOME/bin/dfsg-review" \
+    "$REVIEW_DIR/<source>_<version>.dsc" -p < /dev/null \
+    > "$REVIEW_DIR.log" 2>&1
+  ```
+
+  The report is `$REVIEW_DIR/review-output.md`. The wrapper exits 0 when it
+  wrote a report, not when the report is clean; read the report and its
+  findings.
+
+Treat the review as advisory output, not an authoritative Debian team verdict.
+Never run an agent tool directly inside an unpacked, untrusted package tree if
+it can execute files or extensions found there; use the isolated wrapper.
 
 ## Anything else an agent would guess wrong
 
-Signing keys, identity used for NMUs, packages with unusual local conventions,
-directories to stay out of, network restrictions.
+- The advisory review is run only through the wrapper, never by starting `omp`
+  directly in a package tree.
+- Signing keys, identity used for NMUs, packages with unusual local conventions,
+  directories to stay out of, network restrictions.

@@ -170,8 +170,9 @@ Check:
 - generated files are cleaned
 - Vcs fields point to the active repository
 - test failures and lintian findings are understood
-- if `LOCAL.md` records an advisory pre-upload review, run it and read the
-  findings; treat it as advisory, not a team verdict
+- if `LOCAL.md` records an advisory pre-upload review, run it as described in
+  `advisory-review.md` and read the findings; treat it as advisory, not a team
+  verdict
 
 ### Cross-File Consistency Checks
 
