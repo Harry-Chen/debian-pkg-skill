@@ -20,7 +20,7 @@ Default assumptions:
 - Prefer archive consistency over upstream convenience when the two conflict.
 - Start from the Debian maintainer perspective: inspect `debian/` and packaging metadata first, not the whole upstream source tree.
 - Use git-buildpackage (`gbp`) for repository-aware changelog generation, upstream imports, patch queue management, and release tagging. Do **not** assume `gbp buildpackage` is the local build path; builder choice is a per-maintainer setting.
-- Respect the repository's existing `gbp.conf`. Builder command, default architecture/suite, result and log locations, and upload targets are environment-specific: read `LOCAL.md` in this skill directory when it exists, otherwise inspect the repository configuration and ask before guessing.
+- Respect the repository's existing `gbp.conf`. Builder command, default architecture/suite, result and log locations, and upload targets are environment-specific: read local defaults from `${XDG_CONFIG_HOME:-$HOME/.config}/debian-pkg-skill/LOCAL.md` when it exists (falling back to `LOCAL.md` in this skill directory for source checkouts), otherwise inspect the repository configuration and ask before guessing.
 - Use autopkgtest for package integration tests when available or when changing runtime behavior.
 - Use debusine as an external automation and QA aid when relevant.
 - Honor applicable repository and workspace instructions before making changes. When entering an upstream tree, avoid unrelated agent-instruction files unless they govern the packaging task or the host requires them.
@@ -58,7 +58,7 @@ Do not recursively read the upstream source tree during initial context gatherin
 
 Read only the reference needed for the current task:
 
-- `LOCAL.md` (top level, optional): the local maintainer's environment — builder command, default architecture/suite, result and log locations, commit timing, upload targets. Present only when someone has created it from `LOCAL.md.example`. Load it whenever the task needs a concrete build, test, or upload command.
+- `${XDG_CONFIG_HOME:-$HOME/.config}/debian-pkg-skill/LOCAL.md` (optional, user config): the local maintainer's environment — builder command, default architecture/suite, result and log locations, commit timing, upload targets. When using a source checkout, `LOCAL.md` beside this `SKILL.md` is also accepted; user config takes precedence. Create one from `LOCAL.md.example`. Load it whenever the task needs a concrete build, test, or upload command.
 - `references/policy.md`: normative Debian policy, archive rules, required files, changelog/control/copyright basics.
 - `references/tools.md`: gbp, pbuilder, sbuild, devscripts, uscan, quilt, pristine-tar, release helpers.
 - `references/build-environments.md`: concrete sbuild podman/unshare/schroot setup and chroot/dependency gotchas.
@@ -83,10 +83,10 @@ gbp config dump
 debian/rules clean
 ```
 
-For the full ladder — source/binary build commands, lintian, autopkgtest, piuparts, and reproducibility checks — see `references/qa.md`. For the concrete builder invocation this environment uses, see `LOCAL.md` when it exists.
+For the full ladder — source/binary build commands, lintian, autopkgtest, piuparts, and reproducibility checks — see `references/qa.md`. For the concrete builder invocation this environment uses, read the local defaults described above when present.
 
 Adapt commands to the repository's existing configuration. If a command would require network, privileged chroots, or writes outside the workspace, use the host's normal approval flow or report the blocker; never bypass the environment.
 
 ## Updating This Skill
 
-When a Debian maintenance task reveals reusable knowledge, add it to the narrowest reference file rather than expanding `SKILL.md`. Prefer concise rules, command patterns, gotchas, and links to primary documentation. Environment-specific defaults belong in `LOCAL.md`; `SKILL.md` and the `references/` stay neutral so they can be shared between maintainers.
+When a Debian maintenance task reveals reusable knowledge, add it to the narrowest reference file rather than expanding `SKILL.md`. Prefer concise rules, command patterns, gotchas, and links to primary documentation. Environment-specific defaults belong in user config `~/.config/debian-pkg-skill/LOCAL.md` (or `LOCAL.md` in a source checkout); `SKILL.md` and the `references/` stay neutral so they can be shared between maintainers.

@@ -61,7 +61,9 @@ from:
 
 Install it with `sudo apt install ./debian-pkg-skill_*_all.deb`. Package
 upgrades update the files behind the symlinks, so the harness links remain
-stable.
+stable. Per-user `LOCAL.md` defaults belong at
+`${XDG_CONFIG_HOME:-$HOME/.config}/debian-pkg-skill/LOCAL.md`; see
+[Customizing](#customizing).
 
 ### Claude Code
 
@@ -133,13 +135,26 @@ for all harnesses.
 
 Builder choice, default architecture and suite, result and log locations,
 commit timing, and upload targets differ between maintainers — and an agent
-cannot infer them from the package repository. Record yours in `LOCAL.md`:
+cannot infer them from the package repository. Record yours in `LOCAL.md`.
+
+From a source checkout:
 
 ```bash
 cp LOCAL.md.example LOCAL.md
 $EDITOR LOCAL.md
 ```
 
+With the system-wide package, use the per-user config path instead:
+
+```bash
+install -d -m 700 "${XDG_CONFIG_HOME:-$HOME/.config}/debian-pkg-skill"
+install -m 600 /usr/share/debian-skills/skills/debian-pkg-skill/LOCAL.md.example \
+  "${XDG_CONFIG_HOME:-$HOME/.config}/debian-pkg-skill/LOCAL.md"
+$EDITOR "${XDG_CONFIG_HOME:-$HOME/.config}/debian-pkg-skill/LOCAL.md"
+```
+
+The skill reads `${XDG_CONFIG_HOME:-$HOME/.config}/debian-pkg-skill/LOCAL.md`
+first, then falls back to `LOCAL.md` beside `SKILL.md` for source checkouts.
 `LOCAL.md` is git-ignored, so forks do not carry each other's build
 environment. `SKILL.md` and the `references/` reference it but never depend on
 it: with no `LOCAL.md` present, the skill inspects the repository configuration

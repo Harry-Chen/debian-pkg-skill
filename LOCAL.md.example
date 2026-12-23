@@ -1,10 +1,26 @@
 # Local Maintainer Defaults
 
-Template for `LOCAL.md`. Copy it, fill it in, and keep it untracked:
+Template for `LOCAL.md`. Copy it, fill it in, and keep it untracked.
+
+In a source checkout:
 
 ```bash
 cp LOCAL.md.example LOCAL.md
 ```
+
+With the system-wide package, store it in the per-user config directory
+instead:
+
+```bash
+install -d -m 700 "${XDG_CONFIG_HOME:-$HOME/.config}/debian-pkg-skill"
+install -m 600 /usr/share/debian-skills/skills/debian-pkg-skill/LOCAL.md.example \
+  "${XDG_CONFIG_HOME:-$HOME/.config}/debian-pkg-skill/LOCAL.md"
+```
+
+`SKILL.md` checks `${XDG_CONFIG_HOME:-$HOME/.config}/debian-pkg-skill/LOCAL.md`
+first, then `LOCAL.md` beside `SKILL.md` for source checkouts. Use mode `0600`
+for the per-user file, especially if it mentions credentials or other personal
+paths.
 
 `LOCAL.md` records *one maintainer's environment* — the concrete commands and
 paths an agent cannot guess from the package repository alone. `SKILL.md` and
