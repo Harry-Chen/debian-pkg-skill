@@ -50,6 +50,83 @@ gbp buildpackage --git-ignore-new --git-branch=<branch>
 
 Use `--git-ignore-new` deliberately for pre-upload test builds when `debian/changelog` has been finalized but the release commit is intentionally delayed until after upload. Do not use it to hide uncommitted source, patch, or packaging logic changes.
 
+### gbp pull branch tracking
+
+`gbp pull` updates `debian/master`, `upstream`, and `pristine-tar` to their
+remote-tracking branches. Each branch must track a **named remote**, normally
+`origin`.
+
+Required configuration:
+
+```ini
+[branch "debian/master"]
+    remote = origin
+    merge = refs/heads/debian/master
+[branch "upstream"]
+    remote = origin
+    merge = refs/heads/upstream
+[branch "pristine-tar"]
+    remote = origin
+    merge = refs/heads/pristine-tar
+```
+
+`remote` must be a remote name such as `origin`, **not a URL**. A URL can still
+work for `gbp push`, because git accepts URLs as push destinations, but it
+breaks `gbp pull`.
+
+Symptom of a URL in `branch.*.remote`:
+
+```console
+$ gbp pull
+gbp:info: Fetching from default remote for each branch
+fatal: bad revision 'pristine-tar...git@salsa.debian.org:team/pkg.git/pristine-tar'
+gbp:info: Branch 'pristine-tar' is already up to date.
+fatal: bad revision 'debian/master...git@salsa.debian.org:team/pkg.git/debian/master'
+gbp:info: Branch 'debian/master' is already up to date.
+```
+
+Nothing is actually pulled. `gbp pull` builds the comparison revision as
+`branch.<name>.remote` + `branch.<name>.merge`, so a URL yields a malformed
+revision such as `debian/master...git@salsa.../debian/master`. Its
+`is_fast_forward()` helper treats the empty output of the failed `git rev-list`
+as "both branches have the same commits", so it reports **"already up to
+date"** immediately after the `fatal:` line. It also exits **0**, so scripts and
+`&&` chains treat the no-op as success. Treat any `fatal:` in `gbp pull` output
+as a failed pull, even when the next line claims success.
+
+Plain `git pull` may still work in this state because it does not construct
+that revision string.
+
+Diagnosis and fix:
+
+```bash
+# Tracking column should read [origin/...], not [git@salsa.../...]
+git branch -vv
+
+# Show tracking config for every branch
+git config --get-regexp '^branch\.'
+
+# Confirm the named remote exists and points where expected
+git remote -v
+
+# Point the gbp branches at the named remote
+for b in debian/master upstream pristine-tar; do
+    git config branch."$b".remote origin
+done
+
+# Verify: this must fast-forward or say "already up to date" with no fatal:
+gbp pull
+git log --oneline --decorate -1
+head -8 debian/changelog
+```
+
+`gbp clone` normally sets this up correctly. The URL form usually comes from
+`git push --set-upstream <URL> ...` or a manual `git config`.
+
+Useful options: `gbp pull --all` updates every local branch whose tracking
+remote matches; `--force` permits a non-fast-forward update; `--track-missing`
+creates local branches that exist only on the remote.
+
 ## gbp With pbuilder
 
 `gbp` can drive `pbuilder` so a single `gbp buildpackage` invocation produces a clean-chroot build. Inspect existing config (`~/.gbp.conf`, project `gbp.conf`, `DIST`/`ARCH` in the environment) before assuming chroot names, builder backend, or default suite.
@@ -81,7 +158,7 @@ sbuild --no-clean-source
 gbp buildpackage --git-builder=sbuild
 ```
 
-Do not assume schroot/unshare backend names. Inspect local config (`~/.sbuildrc`, available chroots) when needed.
+Do not assume schroot/unshare backend names. Inspect local config (`~/.sbuildrc`, available chroots) when needed. Concrete podman, unshare, and schroot setup recipes and dependency/chroot gotchas are in `build-environments.md`.
 
 ## pbuilder
 
@@ -121,6 +198,22 @@ uscan --report
 uscan --download-current-version
 gbp import-orig --uscan
 gbp import-orig ../upstream.tar.*
+```
+
+Pass `--upstream-version=<version>` to `gbp import-orig` when it cannot infer
+the version, so it does not block on an interactive prompt:
+
+```bash
+gbp import-orig --pristine-tar --uscan --upstream-version=<version>
+```
+
+For `3.0 (quilt)`, ensure an orig tarball exists beside the source directory at
+`../<package>_<version>.orig.tar.*`. A manual fallback, used only when the
+repository has no watch/import workflow:
+
+```bash
+cd ..
+tar czf <package>_<version>.orig.tar.gz --exclude='<package>/debian' <package>
 ```
 
 For new upstream releases, preserve the repository's branch/tag model and pristine-tar setting. Check `debian/watch`, upstream signing, repacks, Files-Excluded, and copyright changes before declaring the import ready.
@@ -171,12 +264,15 @@ quilt push -a
 quilt pop -a
 quilt new fix-name.patch
 quilt add path/to/file
-editor path/to/file
+# edit path/to/file with your normal editor or tool
 quilt diff
 quilt refresh
-quilt header -e
+# add or update a header with `quilt header -r` (headless) or `-e` (interactive)
 quilt pop -a
 ```
+
+`dquilt` is the Debian wrapper around `quilt`; `dquilt` and `quilt` with the
+right `QUILT_PATCHES` setting are equivalent for this workflow.
 
 With gbp patch queues:
 
@@ -207,9 +303,55 @@ Quilt rules that avoid corrupt patch stacks:
 - Use `quilt diff` before refresh and `git diff debian/patches` after refresh.
 - Keep `.pc/` untracked and do not manually edit it.
 - Keep `debian/patches/series` ordered and deterministic.
-- Prefer `quilt header -e` for DEP-3 metadata so refreshes preserve the header.
+- Prefer `quilt header -e` for interactive DEP-3 edits so refreshes preserve
+  the header; use the stdin form in the headless workflow below when no editor
+  is available.
 - Avoid `quilt refresh` on a preserved upstream cherry-pick. Refresh rewrites the diff body while keeping everything above it, so the diffstat `git format-patch` emits between `---` and the diff is left describing the old diff. Adjust paths and hunk offsets by editing the file, or drop the diffstat when importing.
 - After patch work, run `quilt pop -a` and confirm `dpkg-source --before-build .` can reapply patches.
+
+### Headless workflow
+
+Avoid `quilt edit` and `quilt header -e` when working headlessly: they launch
+`$EDITOR`, which may block or fail without a graphical session.
+
+Instead, update the working file separately and let quilt track the result:
+
+```bash
+# Create a new patch and mark the file as part of it
+dquilt new fix-foo.patch
+dquilt add path/to/file
+
+# Edit path/to/file with your normal tool; do not invoke `quilt edit`.
+
+# Generate/update the patch from the edited working tree
+dquilt refresh
+```
+
+For a DEP-3 header, feed it to `quilt header` via stdin (`-r` replaces the
+header, `-a` appends to it) instead of opening an editor:
+
+```bash
+dquilt header -r <<'EOF'
+Description: fix foo
+Author: Your Name <you@example.org>
+Origin: other
+Last-Update: YYYY-MM-DD
+---
+This patch header follows DEP-3: http://dep.debian.net/deps/dep3/
+EOF
+```
+
+If a quilt command must be given an editor invocation, override `$EDITOR` for
+that command only with `EDITOR=true` (accept immediately without opening
+anything) or `EDITOR=false` (fail fast if an editor unexpectedly launches):
+
+```bash
+EDITOR=true dquilt header -e --dep3   # generate template non-interactively
+```
+
+Do not rely on `unset EDITOR`: quilt then falls back to `sensible-editor`,
+which may also be interactive. Fill a generated template with
+`quilt header -r` as shown above rather than editing the patch file directly.
 
 ### CRLF source files
 
@@ -240,10 +382,11 @@ quilt push -a
 quilt top
 quilt files
 quilt add <additional-file-if-needed>
-editor <file>
+# edit <file> with your normal tool; do not invoke `quilt edit`
 quilt diff
 quilt refresh
-quilt header -e
+# update DEP-3 metadata: `quilt header -r` per the headless workflow, or
+# `quilt header -e` when an interactive editor is available
 ```
 
 ## devscripts Helpers

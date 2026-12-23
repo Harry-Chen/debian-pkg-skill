@@ -19,10 +19,16 @@ and habits.
   (`name`, `description`). Body describes the operating model, first checks,
   workflow, and a reference map.
 - `LOCAL.md.example` — template for the untracked `LOCAL.md` holding
-  environment-specific defaults (builder, arch/suite, upload targets).
+  environment-specific defaults (builder, arch/suite, upload targets, optional
+  local pre-upload review).
 - `references/` — focused notes loaded on demand:
-  - `policy.md` — Debian Policy, changelog/control/copyright/patch rules.
+  - `policy.md` — Debian Policy, required files, changelog/control/copyright/patch rules.
   - `tools.md` — gbp, pbuilder, sbuild, devscripts, uscan, quilt, pristine-tar.
+  - `build-environments.md` — sbuild podman/unshare/schroot setup and chroot/dependency issues.
+  - `maintainer-scripts.md` — postinst/prerm/postrm patterns and debhelper rules.
+  - `systemd.md` — service hardening baseline and packaged unit consistency.
+  - `rust.md` — debcargo/debcargo-conf workflow for Rust crates.
+  - `dh-virtualenv.md` — optional dh-virtualenv conventions and overrides.
   - `qa.md` — lintian, autopkgtest, piuparts, reproducibility, build logs.
   - `services.md` — tracker.d.o, BTS, Salsa, Debusine, buildd, mentors.
   - `workflows.md` — bug fixes, new upstream releases, NMUs, backports,

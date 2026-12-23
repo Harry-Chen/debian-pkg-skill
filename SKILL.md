@@ -1,6 +1,6 @@
 ---
 name: debian-pkg-skill
-description: "Maintain Debian source packages: prepare releases and revisions, fix bugs and FTBFS, backport or security/stable updates, and validate upload candidates. Use for requests involving debian/ metadata, Debian suites, or packaging tools such as gbp, dpkg-buildpackage, sbuild, pbuilder, lintian, autopkgtest, uscan, or dput."
+description: "Maintain and create Debian source packages: prepare releases and revisions, fix bugs and FTBFS, backport or security/stable updates, write maintainer scripts and systemd units, package Rust crates with debcargo, and validate upload candidates. Use for requests involving debian/ metadata, Debian suites, or packaging tools such as gbp, dpkg-buildpackage, sbuild, podman, pbuilder, lintian, autopkgtest, uscan, or dput."
 ---
 
 # Debian Package Skill
@@ -59,8 +59,13 @@ Do not recursively read the upstream source tree during initial context gatherin
 Read only the reference needed for the current task:
 
 - `LOCAL.md` (top level, optional): the local maintainer's environment — builder command, default architecture/suite, result and log locations, commit timing, upload targets. Present only when someone has created it from `LOCAL.md.example`. Load it whenever the task needs a concrete build, test, or upload command.
-- `references/policy.md`: normative Debian policy, archive rules, changelog/control/copyright basics.
+- `references/policy.md`: normative Debian policy, archive rules, required files, changelog/control/copyright basics.
 - `references/tools.md`: gbp, pbuilder, sbuild, devscripts, uscan, quilt, pristine-tar, release helpers.
+- `references/build-environments.md`: concrete sbuild podman/unshare/schroot setup and chroot/dependency gotchas.
+- `references/maintainer-scripts.md`: postinst, prerm, postrm, debhelper tokens, and maintainer-script rules.
+- `references/systemd.md`: packaged service units, hardening baseline, and unit/packaging consistency.
+- `references/rust.md`: debcargo and debcargo-conf workflow for Rust crates.
+- `references/dh-virtualenv.md`: optional conventions for packages using dh-virtualenv.
 - `references/qa.md`: lintian, autopkgtest, piuparts, reproducibility, build logs, dependency/installability checks.
 - `references/services.md`: tracker.debian.org, bugs.debian.org, salsa.debian.org, debusine, buildd, mentors.
 - `references/workflows.md`: day-to-day packaging workflows — bug fixes, new upstream releases, packaging revisions, NMUs, backports, transitions, FTBFS, autopkgtest regressions, and the pre-upload checklist.

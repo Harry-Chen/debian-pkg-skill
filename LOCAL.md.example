@@ -79,6 +79,24 @@ Generic `dput` safety rules live in `references/tools.md` (Upload Helpers) and
 the archive-vs-debusine distinction in `references/services.md`; this file only
 records *which* targets are used here.
 
+## Optional pre-upload advisory review
+
+If you have a local review tool or model wrapper, record the exact command
+here. Keep it separate from the repository and do not paste credentials into
+this file; refer to the tool's existing configuration instead.
+
+State:
+
+- the wrapper command and any required container or sandbox invocation
+- where the report is written and how to tell a clean run from a failed one
+- whether it modifies files (it should not)
+- rules for handling its findings, and any non-model tools worth running first
+
+Treat such a review as advisory output, not an authoritative Debian team
+verdict. Never run an agent tool directly inside an unpacked, untrusted
+package tree if it can execute files or extensions found there; use an
+isolated wrapper.
+
 ## Anything else an agent would guess wrong
 
 Signing keys, identity used for NMUs, packages with unusual local conventions,

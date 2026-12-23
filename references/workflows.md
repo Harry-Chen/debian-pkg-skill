@@ -162,6 +162,7 @@ Check whether the builder already writes a timestamped log of its own before pip
 
 Check:
 
+- required files are present and `debian/rules` is executable
 - changelog distribution is correct, not `UNRELEASED`
 - version is correct for target suite
 - bug closures are intended
@@ -169,3 +170,19 @@ Check:
 - generated files are cleaned
 - Vcs fields point to the active repository
 - test failures and lintian findings are understood
+- if `LOCAL.md` records an advisory pre-upload review, run it and read the
+  findings; treat it as advisory, not a team verdict
+
+### Cross-File Consistency Checks
+
+Mismatches between packaging files are a common source of subtle bugs:
+
+- `ReadWritePaths=` and `ReadOnlyPaths=` in a service match directories created
+  by the packaging (`.dirs`, tmpfiles, or `debian/rules`).
+- `ExecStart=` path matches the symlink target in `.links`.
+- `EnvironmentFile=` matches the packaged defaults-file path.
+- Relative paths and install roots used in `debian/rules` match paths in
+  `.links`, `.dirs`, and `.install`.
+- Dependency declarations agree between `Build-Depends` and `Depends` where a
+  helper such as `--use-system-packages` requires both; for dh-virtualenv
+  specifics see `dh-virtualenv.md`.
