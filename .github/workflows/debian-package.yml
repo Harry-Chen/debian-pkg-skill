@@ -22,7 +22,7 @@ jobs:
             build-essential ca-certificates debhelper dpkg-dev fakeroot git lintian
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Build Debian package
         run: dpkg-buildpackage -b -us -uc
@@ -39,7 +39,7 @@ jobs:
         run: lintian --fail-on error dist/*.changes
 
       - name: Upload package artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: debian-pkg-skill
           path: dist/
