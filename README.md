@@ -40,6 +40,29 @@ and habits.
 
 ## Install
 
+### Debian package (system-wide)
+
+The repository includes `debian/` packaging and a GitHub Actions workflow
+(`.github/workflows/debian-package.yml`) that builds an installable `.deb`
+artifact. Build it locally with:
+
+```bash
+sudo apt install debhelper dpkg-dev fakeroot lintian
+dpkg-buildpackage -b -us -uc
+```
+
+The resulting package (`../debian-pkg-skill_*_all.deb`) installs the skill
+under `/usr/share/debian-skills/skills/debian-pkg-skill` and creates symlinks
+from:
+
+- `/etc/claude-code/.claude/skills/debian-pkg-skill`
+- `/etc/codex/skills/debian-pkg-skill`
+- `/etc/opencode/skills/debian-pkg-skill`
+
+Install it with `sudo apt install ./debian-pkg-skill_*_all.deb`. Package
+upgrades update the files behind the symlinks, so the harness links remain
+stable.
+
 ### Claude Code
 
 Skills live under `~/.claude/skills/` (user) or `.claude/skills/` (project).
@@ -56,16 +79,30 @@ via the skill name.
 
 ### OpenAI Codex
 
-Skills live under `~/.codex/skills/` (user) or `.codex/skills/` (project).
-Symlink or copy the repository in:
+Skills live under `~/.agents/skills/` (user), `.agents/skills/` (repository),
+or `/etc/codex/skills/` (system-wide admin scope). Symlink or copy the
+repository in:
 
 ```bash
-mkdir -p ~/.codex/skills
-ln -s "$PWD" ~/.codex/skills/debian-pkg-skill
+mkdir -p ~/.agents/skills
+ln -s "$PWD" ~/.agents/skills/debian-pkg-skill
 ```
 
+Older Codex releases also read `~/.codex/skills/` for backward compatibility.
 `agents/openai.yaml` provides the Codex and ChatGPT display name and default
 prompt and enables implicit invocation on both products.
+
+### OpenCode
+
+OpenCode reads `~/.config/opencode/skills/` globally and `.opencode/skills/`
+per project, with compatibility loading from `~/.claude/skills/`,
+`~/.agents/skills/`, `.claude/skills/`, and `.agents/skills/`. Symlink or copy
+the repository into one of those directories:
+
+```bash
+mkdir -p ~/.config/opencode/skills
+ln -s "$PWD" ~/.config/opencode/skills/debian-pkg-skill
+```
 
 ### ChatGPT Skills
 

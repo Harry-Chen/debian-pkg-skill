@@ -1,0 +1,15 @@
+debian-pkg-skill for Debian
+============================
+
+The skill files are installed in:
+
+  /usr/share/debian-skills/skills/debian-pkg-skill
+
+The package exposes them system-wide through symlinks at:
+
+  /etc/claude-code/.claude/skills/debian-pkg-skill
+  /etc/codex/skills/debian-pkg-skill
+  /etc/opencode/skills/debian-pkg-skill
+
+Each harness reads the skill directly from the symlink target. Package
+upgrades update the shared target without changing the symlink paths.

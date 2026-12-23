@@ -1,0 +1,3 @@
+# The Markdown files under /usr/share/debian-skills are skill data read by
+# agent harnesses, not end-user documentation.
+debian-pkg-skill: package-contains-documentation-outside-usr-share-doc [usr/share/debian-skills/skills/debian-pkg-skill/*]
